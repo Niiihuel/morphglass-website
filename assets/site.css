@@ -612,13 +612,13 @@ main {
     padding: 92px 0 72px;
 }
 
-.lost {
-    padding: 22vh var(--side) 16vh;
+.reading .lost {
+    padding: 26vh var(--side) 16vh;
     text-align: center;
 }
 
 .lost p {
-    margin-top: 16px;
+    margin: 16px auto 0;
 }
 
 .toc {
@@ -1322,6 +1322,10 @@ a:hover .shot img {
 
 .film:not(.rolling) .act.words .caption {
     position: static;
+}
+
+.film:not(.rolling) .act.words .intro {
+    color: var(--soft);
 }
 
 /* Rolling, the screen stays and the shots pass over it. Each says how far it is in --at (site.js). */
