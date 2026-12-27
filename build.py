@@ -61,7 +61,8 @@ ICONS = {
     "search": '<circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/>',
     "filter": '<path d="M3 6h14M6 10h8M8.5 14h3"/>',
     "menu": '<path d="M3 6h14M3 10h14M3 14h14"/>',
-    "theme": '<circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/>',
+    "sun": '<circle cx="10" cy="10" r="3.4"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.2 1.2M14.5 14.5l1.2 1.2M15.7 4.3l-1.2 1.2M5.5 14.5l-1.2 1.2"/>',
+    "moon": '<path d="M16.6 11.8A7 7 0 0 1 8.2 3.4a7 7 0 1 0 8.4 8.4z"/>',
     "previous": '<path d="m12 4-6 6 6 6"/>',
     "next": '<path d="m8 4 6 6-6 6"/>',
     "expand": '<path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"/>',
@@ -309,6 +310,8 @@ def document(title, description, body, depth, kind, extra=""):
         ("Get Started", lists["start"]), ("Components", lists["sections"]), ("Guidelines", lists["guidelines"]), ("Project", PROJECT)))
     looks = "".join(f'<label><input type="radio" name="appearance" value="{look.lower()}"><span>{look}</span></label>'
                     for look in ("Light", "Dark", "Auto"))
+    sides = "".join(f'<label title="{name}"><input type="radio" name="side" value="{name.lower()}" aria-label="{name}"><span>{icon(drawn)}</span></label>'
+                    for name, drawn in (("Light", "sun"), ("Dark", "moon")))
     page = f"""<!doctype html>
 <html lang="en" data-root="{root}" class="{'landing' if kind == 'home' else 'reading'}">
 <head>
@@ -330,6 +333,7 @@ def document(title, description, body, depth, kind, extra=""):
 <header class="bar"><div>
 {pages}<a class="brand" href="{root}">{LOGO}Morphglass</a>
 <nav aria-label="Main"><ul>{menus}<li><a href="{REPOSITORY}">GitHub</a></li></ul></nav>
+<fieldset class="appearance" aria-label="Appearance" hidden>{sides}</fieldset>
 <button class="round find" type="button" aria-label="Search">{icon("search")}</button>
 <button class="round more" type="button" aria-label="Menu" aria-expanded="false">{icon("menu")}</button>
 </div></header>

@@ -25,20 +25,25 @@ try {
 function dress() {
     const dark = look === "dark" || (look === "auto" && system.matches);
     dark ? root.dataset.theme = "dark" : delete root.dataset.theme;
+    // The bar's has two sides, and tells which one shows. The footer's has the choice.
+    for (const input of document.querySelectorAll(".appearance input")) {
+        input.checked = input.value === (input.name === "side" ? appearance() : look);
+    }
     dressScenes();
 }
-const looks = document.querySelector(".appearance");
-looks.querySelector(`[value="${look}"]`).checked = true;
-looks.hidden = false;
-looks.addEventListener("change", event => {
-    look = event.target.value;
-    try {
-        localStorage.setItem("theme", look);
-    } catch (_) {
-        // It lasts for this page.
-    }
-    dress();
-});
+for (const looks of document.querySelectorAll(".appearance")) {
+    looks.hidden = false;
+    looks.addEventListener("change", event => {
+        look = event.target.value;
+        try {
+            localStorage.setItem("theme", look);
+        } catch (_) {
+            // It lasts for this page.
+        }
+        dress();
+    });
+}
+dress();
 system.addEventListener("change", dress);
 
 // The bar. A pointer unfolds its menus by being over a link, and the keyboard with the button beside it.
