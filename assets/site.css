@@ -499,9 +499,78 @@ button {
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
     border-radius: 28px;
     background: var(--shade);
     box-shadow: var(--rim);
+}
+
+.sidebar > div:is(:hover, :focus-within) {
+    scrollbar-color: color-mix(in srgb, var(--text) 26%, transparent) transparent;
+}
+
+/* Its own bar has no arrows, stays clear of the round corners, and takes its place from the padding. */
+@media (hover: hover) and (pointer: fine) {
+    @supports selector(::-webkit-scrollbar) {
+        .sidebar > div, .sidebar > div:is(:hover, :focus-within) {
+            padding-right: 2px;
+            overflow-y: scroll;
+            scrollbar-width: auto;
+            scrollbar-color: auto;
+        }
+
+        .sidebar > div::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .sidebar > div::-webkit-scrollbar-button {
+            display: none;
+        }
+
+        .sidebar > div::-webkit-scrollbar-track {
+            margin: 22px 0;
+            background: none;
+        }
+
+        .sidebar > div::-webkit-scrollbar-thumb {
+            border: 3px solid transparent;
+            border-radius: 5px;
+            background: transparent content-box;
+        }
+
+        .sidebar > div:is(:hover, :focus-within)::-webkit-scrollbar-thumb {
+            background-color: color-mix(in srgb, var(--text) 26%, transparent);
+        }
+
+        .sidebar > div::-webkit-scrollbar-thumb:is(:hover, :active) {
+            background-color: color-mix(in srgb, var(--text) 46%, transparent);
+        }
+    }
+}
+
+/* What goes past its edges fades there. */
+@media (min-width: 861px) {
+    .sidebar > div::before, .sidebar > div::after {
+        position: sticky;
+        z-index: 1;
+        display: block;
+        pointer-events: none;
+        content: "";
+    }
+
+    .sidebar > div::before {
+        top: -18px;
+        height: 18px;
+        margin-top: -18px;
+        background: linear-gradient(var(--shade), transparent);
+    }
+
+    .sidebar > div::after {
+        bottom: -24px;
+        height: 24px;
+        margin-bottom: -24px;
+        background: linear-gradient(transparent, var(--shade));
+    }
 }
 
 .sidebar h2, .toc h2 {
@@ -517,9 +586,13 @@ button {
     margin: 6px 0 22px;
 }
 
+.sidebar li + li, .sidebar details {
+    margin-top: 3px;
+}
+
 .sidebar a {
     display: block;
-    padding: 5px 12px;
+    padding: 4px 12px;
     border-radius: 11px;
     font-size: 15px;
     color: var(--text);
@@ -529,7 +602,7 @@ button {
     display: flex;
     align-items: center;
     gap: 9px;
-    padding: 7px 12px 7px 8px;
+    padding: 6px 12px 6px 8px;
     border-radius: 11px;
     font-size: 15px;
     font-weight: 550;
@@ -566,7 +639,7 @@ button {
 }
 
 .sidebar details ul {
-    margin: 2px 0 10px;
+    margin: 3px 0 10px;
 }
 
 .sidebar details a {
