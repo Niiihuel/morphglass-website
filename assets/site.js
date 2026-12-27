@@ -13,6 +13,8 @@ const appearance = () => root.dataset.theme || "light";
 function dressScenes() {
     for (const frame of document.querySelectorAll(".stage iframe")) {
         frame.contentWindow.morphglassAppearance = frame.parentElement.dataset.appearance || appearance();
+        // One that rests looks at it once something wakes it.
+        frame.contentWindow.dispatchEvent(new Event("resize"));
     }
 }
 
