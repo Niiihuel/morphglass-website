@@ -222,6 +222,23 @@ Copyright (c) 2026 ktiays. All rights reserved.
             updateSafeArea();
             canvas.focus();
 
+            // Safari shows the canvas black now and then: it presents a buffer that it has cleared, and it loses the
+            // framebuffer to read from, which the engine binds once. So the canvas keeps its content, and every
+            // copy binds again.
+            // shortcut: patches the browser's context, until Lightmorph's WebGL backend does both.
+            if (navigator.vendor === "Apple Computer, Inc." && window.WebGL2RenderingContext) {
+                var getContext = HTMLCanvasElement.prototype.getContext;
+                HTMLCanvasElement.prototype.getContext = function(type, options) {
+                    return getContext.call(this, type, type === "webgl2" ? {...options, preserveDrawingBuffer: true} : options);
+                };
+                var context = WebGL2RenderingContext.prototype;
+                var blit = context.blitFramebuffer;
+                context.blitFramebuffer = function() {
+                    this.bindFramebuffer(this.READ_FRAMEBUFFER, this.getParameter(this.READ_FRAMEBUFFER_BINDING));
+                    blit.apply(this, arguments);
+                };
+            }
+
             // Select and load the separate WebGPU or WebGL 2 Wasm artifact (`?backend=webgl` or
             // `?backend=webgpu` overrides automatic selection).
             var AVAILABLE_BACKENDS = {

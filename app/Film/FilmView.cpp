@@ -505,9 +505,9 @@ class FilmView final : public View {
                  return Stroke{tint, middleOf(*tint), middleOf(*tint)};
              }}
         );
-        // The night of the desktop, with its own switch.
+        // The night of the desktop, with its own switch, as soon as the finger leaves the brightness.
         deeds_.push_back(
-            {[=] { return during(10.2, 20); },
+            {[=] { return during(9.86, 20); },
              [this]() -> size_t { return drops_->night()->isOn(); },
              [this](size_t on) {
                  drops_->night()->setOn(on);
@@ -515,7 +515,7 @@ class FilmView final : public View {
              },
              [=, this](size_t) -> std::optional<Stroke> {
                  const auto &night = drops_->night();
-                 return during(9.6, 10.6) ? std::optional(Stroke{night, middleOf(*night), middleOf(*night)})
+                 return during(9.6, 10.4) ? std::optional(Stroke{night, middleOf(*night), middleOf(*night)})
                                           : std::nullopt;
              }}
         );
@@ -642,9 +642,9 @@ class FilmView final : public View {
             {studio(&Studio::size), 10.22, 10.42, {{10.24, 0.35}, {10.4, 0.85}}},
             {studio(&Studio::corners), 10.48, 10.62, {{10.5, 1}, {10.6, 0.2}}},
             {[this] { return drops_->brightness(); },
-             12.62,
-             12.94,
-             {{12.64, 0.85}, {12.78, 0.3}, {12.92, 0.85}}}
+             12.54,
+             12.8,
+             {{12.56, 0.85}, {12.68, 0.3}, {12.78, 0.85}}}
         };
         travel();
     }
