@@ -77,4 +77,4 @@ jobs:
 
       - name: Publish
         if: steps.decide.outputs.go && env.CLOUDFLARE_API_TOKEN != ''
-        run: npx --yes wrangler@4 deploy
+        run: npx --yes wrangler@4 pages deploy --branch main --commit-dirty=true

@@ -45,6 +45,6 @@ python3 build.py --shots   # Photographs everything again, for while it loads. N
 
 ## Publishing
 
-`npx wrangler deploy` publishes `.build/Website`. The workflow does it on every push to `main` once the repository has two secrets: `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_API_TOKEN` with the permission *Edit Cloudflare Workers*.
+The site is on Cloudflare Pages, at https://morphglass.pages.dev. `npx wrangler pages deploy --branch main` publishes `.build/Website`. The workflow does it on every push to `main` once the repository has two secrets: `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_API_TOKEN` with the permissions of *Edit Cloudflare Workers*, or only *Cloudflare Pages: Edit*.
 
 [MIT](LICENSE). What is of others is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This project has no relation with Apple.
