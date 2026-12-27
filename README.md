@@ -32,6 +32,7 @@ python3 build.py --app --shots missing
 | The landing | `landing.html` |
 | The scenes of the landing, which the scroll plays | `app/Film` |
 | The look and the behavior | `assets/site.css` and `assets/site.js` |
+| The page of the performance | `performance.py`, that draws `bench/results.json` |
 | Where it is published | `wrangler.jsonc` and `app/_headers`, for Cloudflare |
 
 The build fails if a link goes nowhere, or if the guide to the first screen isn't the code that runs beside it. Two more things are run by hand:
@@ -42,6 +43,15 @@ python3 build.py --shots   # Photographs everything again, for while it loads. N
 ```
 
 `--shots switch film-2` photographs only those, `--shots tiles` the tiles, and `--shots missing` what has no picture.
+
+## Measuring
+
+The figures of the page of the performance are measured, on Linux, by a small program that uses the library. Close what else is working, plug the computer in, and leave the window in sight:
+
+```sh
+cmake -G Ninja -S bench -B .build/bench -DCMAKE_CXX_COMPILER=clang++ && ninja -C .build/bench Bench
+python3 bench/measure.py .build/bench/Bench        # Or only: list switches segments launch rest
+```
 
 ## Publishing
 

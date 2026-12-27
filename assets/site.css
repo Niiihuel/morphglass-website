@@ -1815,6 +1815,496 @@ footer .legal {
     outline: 3px solid color-mix(in srgb, var(--button) 65%, transparent);
 }
 
+/* Performance. Every metric is in the page, and the radio buttons say which one shows. */
+
+.performance {
+    --blue: var(--button);
+    /* The column of the bar. */
+    width: min(1024px, 100% - 44px);
+    margin: 0 auto;
+}
+
+.performance > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+}
+
+.performance h1 {
+    font-size: clamp(2.35rem, 5vw, 3rem);
+    letter-spacing: -.034em;
+}
+
+.panel {
+    padding-top: clamp(34px, 5vh, 52px);
+}
+
+.panel + .panel {
+    padding-top: clamp(72px, 11vh, 112px);
+}
+
+.panel h2 {
+    font-size: clamp(1.8rem, 3.5vw, 2.7rem);
+    letter-spacing: -.036em;
+}
+
+.panel .intro {
+    max-width: none;
+    margin: 8px 0 22px;
+}
+
+/* As the library's: the lens goes to what is chosen, and gets there as a spring does. */
+.segmented {
+    --chosen: 0;
+    position: relative;
+    display: inline-grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    max-width: 100%;
+    margin: 0 0 14px;
+    padding: 2px;
+    border: 0;
+    border-radius: 19px;
+    background: var(--fill);
+}
+
+.segmented::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 2px;
+    width: calc((100% - 4px) / var(--count));
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgb(0 0 0 / .14), 0 0 0 .5px rgb(0 0 0 / .04);
+    translate: calc(var(--chosen) * 100%);
+    transition: translate .5s linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+}
+
+:root[data-theme="dark"] .segmented::before {
+    background: #636366;
+}
+
+.segmented:has(label:nth-child(2) :checked) { --chosen: 1; }
+.segmented:has(label:nth-child(3) :checked) { --chosen: 2; }
+.segmented:has(label:nth-child(4) :checked) { --chosen: 3; }
+
+.segmented label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 34px;
+    padding: 0 18px;
+    border-radius: 17px;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.segmented input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.segmented :checked + span {
+    font-weight: 600;
+}
+
+.segmented label:has(:focus-visible) {
+    outline: 3px solid color-mix(in srgb, var(--button) 65%, transparent);
+}
+
+.segmented.views {
+    margin: 0;
+}
+
+.card {
+    padding: 28px 32px 22px;
+    border-radius: 28px;
+    background: var(--shade);
+}
+
+.view {
+    display: none;
+}
+
+.panel:not(:has(.segmented)) .view,
+.panel:has(.segmented [value="0"]:checked) [data-view="0"],
+.panel:has(.segmented [value="1"]:checked) [data-view="1"],
+.panel:has(.segmented [value="2"]:checked) [data-view="2"],
+.panel:has(.segmented [value="3"]:checked) [data-view="3"] {
+    display: block;
+}
+
+.figures,
+.performance:has(.views [value="1"]:checked) :is(.charts, .panel .segmented) {
+    display: none;
+}
+
+.performance:has(.views [value="1"]:checked) .figures {
+    display: block;
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    gap: 30px 44px;
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+}
+
+.column h3 {
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -.008em;
+    line-height: 1.35;
+    color: var(--soft);
+}
+
+.figure {
+    font-size: clamp(2.3rem, 4.3vw, 3.3rem);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.045em;
+    line-height: 1.12;
+    white-space: nowrap;
+}
+
+.figure small {
+    margin-left: .22em;
+    font-size: .42em;
+    font-weight: 500;
+    letter-spacing: -.01em;
+    color: var(--soft);
+}
+
+/* Bars of glass: the one with the median is full, and the others let the ground through. */
+.bars {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 6px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bars li {
+    position: relative;
+    display: grid;
+    grid-template: clamp(96px, 19vh, 150px) auto / minmax(0, 1fr);
+    align-items: end;
+}
+
+.bars i {
+    position: relative;
+    height: max(3px, calc(var(--part) * 100%));
+    border-radius: min(9px, calc(var(--part) * 60px + 1.5px));
+    background: linear-gradient(color-mix(in srgb, var(--blue) 40%, transparent), color-mix(in srgb, var(--blue) 17%, transparent));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), inset 0 0 0 .5px color-mix(in srgb, var(--blue) 34%, transparent);
+    transform-origin: bottom;
+    animation: rise .62s calc(var(--at) * 26ms) cubic-bezier(.22, 1.25, .36, 1) backwards;
+}
+
+:root[data-theme="dark"] .bars i {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .24), inset 0 0 0 .5px color-mix(in srgb, var(--blue) 50%, transparent);
+}
+
+/* As strong as the dark ones above. */
+:root .bars .here i {
+    background: linear-gradient(color-mix(in srgb, var(--blue) 84%, #fff), var(--blue) 45%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 5px 16px color-mix(in srgb, var(--blue) 30%, transparent);
+}
+
+:root .bars .none i {
+    background: var(--line);
+    box-shadow: none;
+}
+
+.bars b {
+    justify-self: center;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 450;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: var(--soft);
+}
+
+.bars .here b {
+    font-weight: 650;
+    color: var(--text);
+}
+
+@keyframes rise {
+    from { scale: 1 0; }
+}
+
+@keyframes reach {
+    from { scale: 0 1; }
+}
+
+/* They wait until they are on screen (site.js). */
+.panel.waiting :is(.bars, .meter) i {
+    animation-play-state: paused;
+}
+
+.bars i::after {
+    content: attr(data-tip);
+    position: absolute;
+    z-index: 1;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    padding: 3px 10px;
+    font-style: normal;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(22px) saturate(1.7);
+    backdrop-filter: blur(22px) saturate(1.7);
+    box-shadow: var(--rim), 0 4px 16px rgb(0 0 0 / .12);
+    opacity: 0;
+    translate: -50% 5px;
+    scale: .92;
+    transition: opacity .16s, translate .3s cubic-bezier(.2, 1.4, .4, 1), scale .3s cubic-bezier(.2, 1.4, .4, 1);
+    pointer-events: none;
+}
+
+@media (hover: hover) {
+    .bars li:hover i::after {
+        opacity: 1;
+        translate: -50% 0;
+        scale: 1;
+    }
+
+    .bars:hover li:not(:hover) i {
+        opacity: .55;
+    }
+}
+
+.bars i {
+    transition: opacity .2s;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 24px;
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--soft);
+}
+
+/* Ten seconds of a window */
+.strip .bars {
+    gap: 4px;
+    margin-top: 40px;
+}
+
+.strip .bars li {
+    grid-template-rows: 84px;
+}
+
+.strip .bars i {
+    border-radius: min(5px, calc(var(--part) * 60px + 1.5px));
+    background: linear-gradient(color-mix(in srgb, var(--blue) 84%, #fff), var(--blue) 45%);
+    animation-delay: calc(var(--at) * 14ms);
+}
+
+.strip p {
+    position: relative;
+    height: 26px;
+    margin-top: 8px;
+    border-top: 1px solid var(--line);
+}
+
+.strip span {
+    position: absolute;
+    left: calc(var(--at) / 40 * 100%);
+    padding-top: 6px;
+    font-size: 13px;
+    color: var(--soft);
+}
+
+/* Before and now, one over the other */
+.meter {
+    margin: 16px 0 0;
+}
+
+.meter div {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--soft);
+}
+
+.meter .is {
+    margin-top: 12px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.meter i {
+    display: block;
+    height: 26px;
+    margin-top: 5px;
+    border-radius: 13px;
+    transform-origin: left;
+    animation: reach .8s cubic-bezier(.22, 1.12, .36, 1) backwards;
+}
+
+.meter .was {
+    background: var(--fill);
+    box-shadow: inset 0 0 0 .5px var(--line);
+}
+
+/* Never less than a drop. */
+.meter .now {
+    width: max(9px, calc(var(--now) * 100%));
+    background: linear-gradient(color-mix(in srgb, var(--blue) 80%, #fff), var(--blue) 55%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 4px 14px color-mix(in srgb, var(--blue) 28%, transparent);
+    animation-delay: .12s;
+}
+
+.figures table {
+    font-variant-numeric: tabular-nums;
+}
+
+.figures .table {
+    margin: 0;
+}
+
+.figures tr:last-child > * {
+    border-bottom: 0;
+}
+
+.figures tbody th {
+    color: var(--text);
+}
+
+.figures td small {
+    display: block;
+    font-size: 13px;
+    color: var(--soft);
+}
+
+@media (min-width: 861px) {
+    .figures table {
+        table-layout: fixed;
+    }
+}
+
+.figures .group th {
+    padding-top: 26px;
+}
+
+.sources {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px 32px;
+    padding: 14px 32px 0;
+    font-size: 14px;
+}
+
+.sources summary {
+    list-style: none;
+    font-weight: 500;
+    color: var(--link);
+    cursor: pointer;
+}
+
+.sources summary::-webkit-details-marker {
+    display: none;
+}
+
+.sources dl {
+    display: grid;
+    gap: 8px;
+    max-width: 62ch;
+    margin-top: 14px;
+}
+
+.sources dl div {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 16px;
+}
+
+.sources dt {
+    font-weight: 600;
+}
+
+.sources dd {
+    color: var(--soft);
+}
+
+.sources > p {
+    display: flex;
+    flex: none;
+    gap: 20px;
+}
+
+.aside {
+    margin-top: clamp(64px, 9vh, 96px);
+    font-size: 14px;
+    text-align: center;
+    color: var(--soft);
+}
+
+@media (max-width: 860px) {
+    .columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .card {
+        padding: 22px 20px 18px;
+        border-radius: 24px;
+    }
+
+    .segmented:not(.views) {
+        display: grid;
+    }
+
+    .segmented label {
+        padding: 0 8px;
+        font-size: 14px;
+    }
+
+    .sources {
+        flex-direction: column;
+        padding: 14px 20px 0;
+    }
+
+    .bars li {
+        grid-template-rows: 110px auto;
+    }
+
+    /* Twelve of them */
+    .bars li:nth-last-child(n + 12) b,
+    .bars li:nth-last-child(n + 12) ~ li b {
+        font-size: 10px;
+    }
+
+    .figures td {
+        white-space: nowrap;
+    }
+}
+
 /* Narrow windows */
 
 @media (max-width: 1240px) {
@@ -1984,6 +2474,10 @@ footer .legal {
 
     *, *::before, *::after {
         transition-duration: .01ms !important;
+    }
+
+    .panel i {
+        animation: none !important;
     }
 }
 

@@ -374,3 +374,18 @@ addEventListener("keydown", event => {
         openPalette();
     }
 });
+
+// The bars of the performance grow once they are seen.
+
+const grown = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+        if (isIntersecting) {
+            target.closest(".panel").classList.remove("waiting");
+            grown.unobserve(target);
+        }
+    }
+}, {threshold: .3});
+for (const card of document.querySelectorAll(".panel .charts")) {
+    card.parentElement.classList.add("waiting");
+    grown.observe(card);
+}

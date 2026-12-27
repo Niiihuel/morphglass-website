@@ -28,6 +28,7 @@ import threading
 from pathlib import Path
 
 import headers
+import performance
 
 SITE = Path(__file__).resolve().parent
 LIBRARY = SITE / "Morphglass"
@@ -305,7 +306,8 @@ def document(title, description, body, depth, kind, extra=""):
              + menu("components", "Components", "/components/", kind == "components",
                     ("Browse by purpose", lists["sections"]), ("Popular", lists["popular"]))
              + menu("guidelines", "Guidelines", "/docs/liquid-glass/", kind == "guidelines",
-                    ("Design", lists["guidelines"][:5]), ("Interaction", lists["guidelines"][5:])))
+                    ("Design", lists["guidelines"][:5]), ("Interaction", lists["guidelines"][5:]))
+             + f'<li><a href="/performance/"{" aria-current=true" if kind == "performance" else ""}>Performance</a></li>')
     foot = "".join(f"<div><h2>{title}</h2>{links(items)}</div>" for title, items in (
         ("Get Started", lists["start"]), ("Components", lists["sections"]), ("Guidelines", lists["guidelines"]), ("Project", PROJECT)))
     looks = "".join(f'<label><input type="radio" name="appearance" value="{look.lower()}"><span>{look}</span></label>'
@@ -449,7 +451,7 @@ def landing(components):
     text = (SITE / "landing.html").read_text().replace("{{tiles}}", "".join(tiles))
     text = re.sub(r"\{\{icon (\w+)\}\}", lambda match: icon(match[1]), text)
     text = re.sub(r"\{\{(cpp|sh)\n(.*?)\}\}", lambda match: block(match[2].strip("\n"), match[1]), text, flags=re.S)
-    text = text.replace("{{count}}", str(len(components)))
+    text = text.replace("{{count}}", str(len(components))).replace("{{performance}}", performance.summary())
     assert "{{" not in text, re.search(r"\{\{.{0,40}", text, re.S)[0]
     return document("Morphglass: Liquid Glass for C++", "A C++20 interface library with Liquid Glass, for Linux, the web, "
                     "Android and Apple’s platforms.", text, 0, "home")
@@ -564,6 +566,10 @@ def build():
                        "headings": [html.unescape(re.sub(r"<[^>]+>", "", title)) for _, _, title in headings if title != "API Reference"],
                        "types": re.findall(r"/(\w+)\.h", page.meta.get("api", ""))})
     write("components", overview(components))
+    write("performance", document("Performance – Morphglass", "What a frame, a launch and a window at rest cost, measured.",
+                                  performance.page(), 1, "performance"))
+    search.append({"title": "Performance", "group": "Project", "url": "performance/", "summary": "What a frame, a launch and a window at rest cost.",
+                   "headings": [], "types": []})
     write(".", landing(components))
     # It answers for any address, so its links begin at the root.
     lost = '<main id="main" class="lost"><h1>Not here.</h1><p class="intro">This page does not exist, or it has moved.</p>' \
