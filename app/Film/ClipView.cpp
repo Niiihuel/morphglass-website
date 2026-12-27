@@ -33,7 +33,7 @@ EM_JS(int, film_clip_frame, (int index), {
         const large = innerWidth * devicePixelRatio > 1700 &&
             made.video.canPlayType('video/mp4; codecs="av01.0.12M.10"') === "probably";
         Object.assign(made.video, {
-            muted: true, loop: true, playsInline: true, preload: "auto", src: url + (large ? "-1440.mp4" : ".mp4")
+            muted: true, loop: true, playsInline: true, preload: "auto"
         });
         const count = () => {
             ++made.frame;
@@ -45,7 +45,11 @@ EM_JS(int, film_clip_frame, (int index), {
             }
         };
         made.video.requestVideoFrameCallback?.(count);
-        made.video.play().catch(() => {});
+        // Whole: Safari plays from an address only if its server gives parts of a file, and Cloudflare's does not.
+        fetch(url + (large ? "-1440.mp4" : ".mp4")).then(answer => answer.ok ? answer.blob() : Promise.reject()).then(file => {
+            made.video.src = URL.createObjectURL(file);
+            return made.video.play();
+        }).catch(() => {});
         return made;
     })();
     if (!clip.video) return clip.frame;
