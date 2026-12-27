@@ -463,7 +463,8 @@ def check(components):
     anchors = {path: set(re.findall(r'\bid="([^"]+)"', text)) for path, text in pages.items()}
     for path, text in pages.items():
         for link in re.findall(r'(?:href|src|data-src|srcset)="([^"]+)"', text):
-            if re.match(r"https?:", link):
+            # The other one is the base of 404.html.
+            if re.match(r"https?:|/$", link):
                 continue
             link, _, anchor = html.unescape(link).partition("#")
             target = (path.parent / link.partition("?")[0]).resolve() if link else path
