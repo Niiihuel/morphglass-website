@@ -1,0 +1,9 @@
+{
+    "$schema": "https://unpkg.com/wrangler/config-schema.json",
+    "name": "morphglass",
+    "compatibility_date": "2026-12-27",
+    "assets": {
+        "directory": ".build/Website",
+        "not_found_handling": "404-page"
+    }
+}

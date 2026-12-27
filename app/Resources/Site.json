@@ -1,0 +1,34 @@
+{
+  "images": [
+    {
+      "name": "calendar",
+      "path": "calendar.png",
+      "scale": 4
+    },
+    {
+      "name": "image",
+      "path": "image.png",
+      "scale": 4
+    },
+    {
+      "name": "mail",
+      "path": "mail.png",
+      "scale": 4
+    },
+    {
+      "name": "notebook",
+      "path": "notebook.png",
+      "scale": 4
+    },
+    {
+      "name": "settings",
+      "path": "settings.png",
+      "scale": 4
+    },
+    {
+      "name": "video",
+      "path": "video.png",
+      "scale": 4
+    }
+  ]
+}
