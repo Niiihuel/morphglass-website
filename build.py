@@ -538,6 +538,9 @@ def build():
         sys.exit("The gallery is not built. Build it with: python3 build.py --app")
     for path in (program, program.with_suffix(".wasm")):
         shutil.copy(path, fresh / "gallery" / path.name)
+    # What its page of the video player plays, from the version that has it.
+    for path in program.parent.glob("*.mp4"):
+        shutil.copy(path, fresh / "gallery" / path.name)
     # The address changes with the program: a browser never keeps an old one, nor asks again for the same.
     stamp = hashlib.sha256(program.with_suffix(".wasm").read_bytes() + program.read_bytes()).hexdigest()[:12]
     shell = (SITE / "app/shell.html").read_text()
