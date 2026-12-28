@@ -24,9 +24,12 @@ EM_JS(int, film_clip_frame, (int index), {
     const clips = globalThis.morphglassClips ??= [];
     const clip = clips[index] ??= (() => {
         const url = "../assets/film/" + ["sea", "sky", "garden", "night", "petals"][index];
-        const made = {frame: 0, picture: new Image()};
-        made.picture.onload = () => ++made.frame;
-        made.picture.src = url + ".webp";
+        const made = {frame: 0};
+        // Decoded away from the page's thread, which an image element would hold until it is a texture.
+        fetch(url + ".webp").then(answer => answer.ok ? answer.blob() : Promise.reject()).then(createImageBitmap).then(picture => {
+            made.picture = picture;
+            ++made.frame;
+        }).catch(() => {});
         if (index === 0 || index === 4) return made;
         made.video = document.createElement("video");
         // The large one is for the screens that can tell, and for what decodes it.
@@ -65,7 +68,7 @@ EM_JS(int, film_clip_frame, (int index), {
 // Into the texture that is bound.
 EM_JS(int, film_clip_upload, (int index), {
     const clip = globalThis.morphglassClips?.[index];
-    const source = clip?.video?.readyState > 1 ? clip.video : clip?.picture.complete && clip.picture.naturalWidth ? clip.picture : null;
+    const source = clip?.video?.readyState > 1 ? clip.video : clip?.picture;
     if (!source) return 0;
     GLctx.texImage2D(GLctx.TEXTURE_2D, 0, GLctx.RGBA8, GLctx.RGBA, GLctx.UNSIGNED_BYTE, source);
     return 1;

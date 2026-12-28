@@ -1330,6 +1330,46 @@ a:hover .shot img {
     letter-spacing: 0;
 }
 
+.wordmark span {
+    display: none;
+}
+
+/* While the scene loads, a light goes through the name. Only transforms move, a window one way and the name in it the other, so
+   that it goes on while the scene keeps the page's thread busy. */
+.rolling:not(:has(.live)) .wordmark {
+    color: color-mix(in srgb, var(--text) 26%, transparent);
+}
+
+.rolling:not(:has(.live)) .wordmark span {
+    position: absolute;
+    inset: -.2em auto -.2em 0;
+    display: block;
+    width: 50%;
+    overflow: hidden;
+    color: var(--text);
+    -webkit-mask: linear-gradient(90deg, transparent, #000 45% 55%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 45% 55%, transparent);
+    animation: pass 2s linear infinite;
+}
+
+.wordmark b {
+    display: block;
+    width: 200%;
+    padding: .2em 0;
+    font-weight: inherit;
+    animation: stay 2s linear infinite;
+}
+
+@keyframes pass {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(200%); }
+}
+
+@keyframes stay {
+    from { transform: translateX(50%); }
+    to { transform: translateX(-100%); }
+}
+
 .caption {
     position: absolute;
     right: 0;
