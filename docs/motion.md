@@ -29,4 +29,12 @@ PropertyAnimator::run(Animation::smooth(), [card] { card->setCenter({160, 240});
 
 ## Less motion
 
-The library doesn't read the system's setting for reduced motion yet. If your platform tells you, replace movements with a short fade, and stop what repeats.
+The library reads the system's setting, and its pages, sheets, menus and glass stop travelling and growing. For what you animate yourself, look at the traits: replace a movement with a short fade, and stop what repeats.
+
+```cpp
+if (view->traitCollection().accessibilityReduceMotion) {
+    view->setAlpha(1);
+} else {
+    View::animate(0.3, [&] { view->setAlpha(1); });
+}
+```

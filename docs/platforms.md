@@ -6,12 +6,15 @@ summary: Where Morphglass runs today, how it was tried, and what is missing.
 
 | Platform | Renderer | State |
 | --- | --- | --- |
-| Linux | Vulkan | The whole gallery and its tests run on Wayland. Not tried on X11 or GNOME |
+| Linux | Vulkan | The whole gallery and its tests run on Wayland. On X11 only the video player was tried, and nothing on GNOME |
 | Web | WebGPU, WebGL 2 | The whole gallery runs in Chromium. This site is it |
-| Android | Vulkan | Runs in an emulator. Not tried on a device |
+| Android | Vulkan | The gallery runs in an emulator. Not tried on a device |
 | macOS | Metal | Builds, and its tests pass in continuous integration |
 | iOS | Metal | Builds, and the gallery opens in the simulator |
-| Windows | Vulkan | The core builds and its tests pass. There is no window, text or images yet |
+| Windows | Vulkan | The gallery and its tests run on Windows Server with a software driver, and with Wine. Not tried on a computer with a graphics card |
+| tvOS | Metal | Builds, and the gallery opens in the simulator. Not tried with a remote or on an Apple TV |
+| Android TV | Vulkan | The gallery runs in an emulator of Android 14, with the keys of a remote. The one of Android 16 closes it as it opens |
+| Linux on a television | Vulkan | The gallery runs, with the keyboard as the remote |
 
 ## On the web
 
@@ -32,7 +35,7 @@ The page can tell the scene what it needs to know with globals that can change a
 
 ## What is missing
 
-- **Accessibility.** Screen readers don't see the interface yet, on any platform. It is planned on AccessKit.
+- **Accessibility.** Screen readers read and operate the interface on every platform, but no one who uses them every day has tried it. See [Accessibility](../accessibility/).
 - **Haptics.** Apple's platforms and Android have them. Linux and the web don't.
 - **Fonts by name.** On Linux and the web, use the system font.
 - **Mixed directions.** On the web, a line that mixes left-to-right and right-to-left text keeps its runs in logical order.

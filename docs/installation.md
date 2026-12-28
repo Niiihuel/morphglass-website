@@ -4,7 +4,7 @@ summary: Add Morphglass to a CMake project and build it for your platform.
 
 ## Requirements
 
-- CMake and Clang. GCC 16 stops at one file of the library today.
+- CMake, and Clang or GCC with C++20.
 - Python 3, for the scripts that fetch the renderer and pack the symbols.
 - On Linux: SDL 3.4, Pango, the Vulkan headers and loader, and `glslc`.
 
@@ -24,7 +24,7 @@ cmake_minimum_required(VERSION 3.28)
 project(Hello LANGUAGES C CXX)
 
 include(FetchContent)
-set(MORPHGLASS_BUILD_SDL ON) # The host for Linux
+set(MORPHGLASS_BUILD_SDL ON) # The host for Linux and Windows
 FetchContent_Declare(morphglass
     GIT_REPOSITORY https://github.com/Niiihuel/Morphglass.git
     GIT_TAG v{{version}}
@@ -50,11 +50,11 @@ A host opens the window, gives the library its events and draws its layers.
 
 | Platform | Target | Renderer |
 | --- | --- | --- |
-| Linux | `Morphglass::SDL` | Vulkan |
+| Linux, Windows | `Morphglass::SDL` | Vulkan |
 | Web | `Morphglass::Web` | WebGPU or WebGL 2 |
-| macOS | `MorphglassAppKit` | Metal |
-| iOS | `MorphglassUIKit` | Metal |
-| Android | `MorphglassAndroid` | Vulkan |
+| macOS | `Morphglass::AppKit` | Metal |
+| iOS, tvOS | `Morphglass::UIKit` | Metal |
+| Android | `Morphglass::Android` | Vulkan |
 
 [Platforms](../platforms/) says how far along each one is.
 
