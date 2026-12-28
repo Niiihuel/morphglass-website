@@ -129,6 +129,10 @@ addEventListener("message", event => {
     }
     stage.classList.add("live");
     dressScenes();
+    if (stage === plot) {
+        frame.tabIndex = -1;
+        draw();
+    }
     if (stage.closest(".film")) {
         frame.tabIndex = -1;
         dispatchEvent(new Event("scroll"));
@@ -385,7 +389,63 @@ const grown = new IntersectionObserver(entries => {
         }
     }
 }, {threshold: .3});
-for (const card of document.querySelectorAll(".panel .charts")) {
+const cards = [...document.querySelectorAll(".panel .charts")];
+for (const card of cards) {
     card.parentElement.classList.add("waiting");
     grown.observe(card);
+}
+
+// The library draws its own figures where there is a pointer: one scene (app/Performance) that goes to the panel in the middle of
+// the window. The page's drawing stays under it, for who reads it aloud and for where there is no scene.
+
+const plot = document.createElement("div");
+let plotted = null;
+function place(drawing) {
+    const {left, top, width, height} = drawing.getBoundingClientRect();
+    const around = plot.parentElement.getBoundingClientRect();
+    Object.assign(plot.style, {left: `${left - around.left}px`, top: `${top - around.top}px`, width: `${width}px`, height: `${height}px`});
+}
+
+function draw() {
+    const middle = innerHeight / 2;
+    const away = card => {
+        const {top, bottom} = card.getBoundingClientRect();
+        return Math.max(top - middle, middle - bottom, 0);
+    };
+    const card = cards.reduce((nearest, each) => away(each) < away(nearest) ? each : nearest);
+    const drawing = [...card.querySelectorAll(".drawing")].find(each => each.offsetParent);
+    // None while the tables show.
+    if (!drawing) return;
+    place(drawing);
+    const frame = plot.querySelector("iframe");
+    if (!plot.matches(".live") || !frame) return;
+    const metric = Number(drawing.parentElement.dataset.view);
+    if (plotted?.card === card && plotted.metric === metric) return;
+    const moves = plotted?.card !== card;
+    plotted?.card.classList.toggle("drawn", !moves);
+    plotted = {card, metric};
+    frame.contentWindow.Module._performance_show(cards.indexOf(card), metric);
+    if (!moves) return;
+    // It shows once it has the figures of this panel.
+    plot.classList.remove("there");
+    clearTimeout(draw.later);
+    draw.later = setTimeout(() => {
+        plot.classList.add("there");
+        card.classList.add("drawn");
+    }, 160);
+}
+
+if (cards.length && matchMedia("(hover: hover) and (pointer: fine)").matches && !navigator.connection?.saveData) {
+    plot.className = "stage plot";
+    plot.dataset.src = "/gallery/?backend=webgl&scene=performance";
+    plot.dataset.title = "The same figures, drawn by Morphglass";
+    plot.setAttribute("aria-hidden", "true");
+    addEventListener("load", () => {
+        document.querySelector(".performance").append(plot);
+        draw();
+        run(plot);
+        addEventListener("scroll", draw, {passive: true});
+        addEventListener("resize", draw);
+        document.querySelector(".performance").addEventListener("change", draw);
+    });
 }

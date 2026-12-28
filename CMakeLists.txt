@@ -19,7 +19,7 @@ add_custom_command(OUTPUT "${resources}"
     DEPENDS app/Resources/Site.json ${pictures} "${compiler}"
     VERBATIM)
 
-file(GLOB scenes CONFIGURE_DEPENDS app/Film/*.cpp)
+file(GLOB scenes CONFIGURE_DEPENDS app/Film/*.cpp app/Performance/*.cpp)
 add_library(SiteScenes STATIC ${scenes} "${resources}")
 target_include_directories(SiteScenes PUBLIC app Morphglass)
 target_link_libraries(SiteScenes PUBLIC Morphglass::Web)

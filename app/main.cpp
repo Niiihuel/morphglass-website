@@ -7,7 +7,8 @@
 // its sidebar, collapsing to the list's navigation stack in a narrow window) rendered by Lightmorph's WebGPU
 // backend into the page's canvas. `?component=<name>` selects the initial component page, and with `&embed`
 // that page is all there is, as the website's documentation shows it. `?scene=film`,
-// `?scene=counter`, the app its guide builds, and `?scene=tile&component=<name>` are the website's too.
+// `?scene=counter`, the app its guide builds, `?scene=performance`, the charts of a panel, and
+// `?scene=tile&component=<name>` are the website's too.
 
 #include "KitGallery/Darwin/KitGallery/Gallery/GalleryScene.h"
 #include "KitGallery/Darwin/KitGallery/Gallery/Tile/GalleryTile.h"
@@ -16,6 +17,7 @@
 #include "Counter/CounterController.h"
 #include "Film/ClipView.h"
 #include "Film/FilmView.h"
+#include "Performance/PerformanceController.h"
 #include "Platform/Web/include/MorphglassCanvasHost.h"
 #include "Source/Resources/Internal/ResourceLocation.h"
 #include "Morphglass/Views/HomeGrabber/HomeGrabberView.h"
@@ -87,13 +89,14 @@ int main() {
     morphglass::detail::registerEmbeddedResource(
         "KitGallery.resources", morphglass::detail::kitGalleryResourceArchive()
     );
-    morphglass::detail::registerEmbeddedResource(
-        "Site.resources", morphglass::detail::siteResourceArchive()
-    );
+    morphglass::detail::registerEmbeddedResource("Site.resources", morphglass::detail::siteResourceArchive());
     static const auto host =
         morphglass::CanvasHost::start("#canvas", []() -> std::shared_ptr<morphglass::ViewController> {
             if (parameter("scene") == "film") {
                 return makeFilmViewController();
+            }
+            if (parameter("scene") == "performance") {
+                return makePerformanceViewController();
             }
             if (parameter("scene") == "counter") {
                 auto navigation = std::make_shared<morphglass::NavigationController>();

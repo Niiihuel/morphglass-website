@@ -157,10 +157,10 @@ Copyright (c) 2026 ktiays. All rights reserved.
             var embedded = parameters.has("embed") || parameters.has("scene");
             if (embedded) {
                 document.documentElement.setAttribute("data-embedded", "");
-                // The wheel scrolls the page around until a press shows that this one is meant.
+                // The wheel scrolls the page around until a press shows that this one is meant. The charts have nothing to scroll.
                 var engaged = false;
                 window.addEventListener("pointerdown", function(event) {
-                    engaged = event.isTrusted;
+                    engaged = event.isTrusted && parameters.get("scene") !== "performance";
                 }, true);
                 document.documentElement.addEventListener("pointerleave", function() {
                     engaged = false;

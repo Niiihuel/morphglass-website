@@ -2,7 +2,8 @@
 # Copyright (c) 2026 niihuel. All rights reserved.
 """The page of the performance, drawn from what bench/measure.py wrote and from the library's roadmap.
 
-Every metric is in the page: which one shows is a matter of radio buttons and of site.css."""
+Every metric is in the page: which one shows is a matter of radio buttons and of site.css. A computer sees the
+library's own charts over them (app/Performance), which read the same figures from `data-chart`."""
 import html
 import json
 import statistics
@@ -61,6 +62,11 @@ def usual(values):
     return f"{number(statistics.median(values))} ms<small>95 % under {number(sorted(values)[len(values) * 95 // 100])}</small>"
 
 
+def told(*parts):
+    """A line for the scene of the charts, with a tab between its parts."""
+    return "\t".join(str(part) for part in parts)
+
+
 def segmented(name, options, label, extra=""):
     choices = "".join(f'<label><input type="radio" name="{name}" value="{at}"{" checked" if at == 0 else ""}><span>{html.escape(each)}</span></label>'
                       for at, each in enumerate(options))
@@ -68,25 +74,37 @@ def segmented(name, options, label, extra=""):
 
 
 def bars(values, start, step, unit, bins=BINS):
+    """The drawing of how they spread, and the same for the scene."""
     counts, middle = histogram(values, step, start, bins), statistics.median(values)
     at = max(0, min(bins - 1, int((middle - start) / step)))
-    drawn = "".join(
-        f'<li class="{"here" if index == at else "" if count else "none"}" style="--part:{count / max(counts):.4f};--at:{index}"><i data-tip="{100 * count / len(values):.{0 if count == 0 or 100 * count / len(values) >= 1 else 1}f} %"></i><b>{start + step * index:g}{"+" if index == bins - 1 else ""}</b></li>'
-        for index, count in enumerate(counts))
-    return f'<ol class="bars" role="img" aria-label="Median {number(middle)} {unit}, over {len(values)} samples">{drawn}</ol>'
+    drawn, lines = "", ["spread"]
+    for index, count in enumerate(counts):
+        share = 100 * count / len(values)
+        tip, name = f"{share:.{0 if count == 0 or share >= 1 else 1}f} %", f'{start + step * index:g}{"+" if index == bins - 1 else ""}'
+        drawn += f'<li class="{"here" if index == at else "" if count else "none"}" style="--part:{count / max(counts):.4f};--at:{index}"><i data-tip="{tip}"></i><b>{name}</b></li>'
+        lines.append(told("bar", name, f"{share:.4f}", tip, "main" if index == at else ""))
+    return f'<ol class="bars" role="img" aria-label="Median {number(middle)} {unit}, over {len(values)} samples">{drawn}</ol>', lines
 
 
-def figure(title, value, unit, drawn=""):
-    return (f'<div class="column"><h3>{html.escape(title)}</h3><p class="figure">{value}<small>{unit}</small></p>{drawn}</div>')
+def figure(title, value, unit, drawn=("", ["figure"])):
+    """A column of a panel: its drawing, and its lines for the scene."""
+    drawing, (kind, *lines) = drawn
+    return (f'<div class="column"><h3>{html.escape(title)}</h3><p class="figure">{value}<small>{unit}</small></p>{drawing}</div>',
+            [told("column", kind, title, value, unit), *lines])
 
 
 def panel(name, title, intro, heads, metrics, tested, links):
     """A conclusion, what it is measured by, and how. A metric has its name, its caption, its columns, and its cells of the table
     or its own rows of it."""
     tabs = segmented(name, [metric["name"] for metric in metrics], f"What {name} is measured by") if len(metrics) > 1 else ""
-    views = "".join(f'<div class="view" data-view="{at}"><div class="columns" style="--columns:{metric.get("across", len(metric["columns"]))}">{"".join(metric["columns"])}</div>{metric.get("after", "")}'
+    views = "".join(f'<div class="view" data-view="{at}"><div class="drawing"><div class="columns" style="--columns:{len(metric["columns"])}">{"".join(drawn for drawn, _ in metric["columns"])}</div>{metric["after"][0] if "after" in metric else ""}</div>'
                     f'<p class="legend"><span>{html.escape(metric["caption"])}</span><span>{html.escape(metric.get("machine", MACHINE))}</span></p></div>'
                     for at, metric in enumerate(metrics))
+    chart = []
+    for metric in metrics:
+        chart += ["metric", "row", *(line for _, lines in metric["columns"] for line in lines)]
+        if "after" in metric:
+            chart += ["row", *metric["after"][1]]
     rows = "".join(
         f'<tr class="group"><th scope="rowgroup" colspan="{len(heads) + 1}">{html.escape(metric["name"])}</th></tr>{metric["rows"]}' if "rows" in metric else
         f'<tr><th scope="row">{html.escape(metric["name"])}</th>{"".join(f"<td>{cell}</td>" for cell in metric["cells"])}</tr>' for metric in metrics)
@@ -96,7 +114,7 @@ def panel(name, title, intro, heads, metrics, tested, links):
 <h2 id="{name}">{title}</h2>
 <p class="intro">{intro}</p>
 {tabs}
-<div class="card charts">{views}</div>
+<div class="card charts" data-chart="{html.escape(chr(10).join(chart))}">{views}</div>
 <div class="card figures"><div class="table"><table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div></div>
 <div class="sources"><details><summary>How it was measured</summary><dl>{how}</dl></details><p>{" ".join(f'<a href="{url}">{text}</a>' for text, url in links)}</p></div>
 </section>"""
@@ -122,8 +140,10 @@ def smoothness():
 def meter(before, now, unit):
     """What it was and what it is, to the same scale."""
     part = now / before
-    return (f'<dl class="meter" style="--now:{part:.4f}"><div><dt>Before</dt><dd>{number(before)} {unit}</dd></div><i class="was"></i>'
-            f'<div class="is"><dt>Now</dt><dd>{number(now)} {unit}</dd></div><i class="now"></i></dl>')
+    was, now_is = f"{number(before)} {unit}".strip(), f"{number(now)} {unit}".strip()
+    return (f'<dl class="meter" style="--now:{part:.4f}"><div><dt>Before</dt><dd>{was}</dd></div><i class="was"></i>'
+            f'<div class="is"><dt>Now</dt><dd>{now_is}</dd></div><i class="now"></i></dl>',
+            ["change", told("bar", "Before", before, was, ""), told("bar", "Now", now, now_is, "main")])
 
 
 def less(before, now):
@@ -163,7 +183,10 @@ def page():
     rest, still = RESULTS["rest"], RESULTS["rest"]["still"]
     drawn, busiest = rest["drawn"], max(rest["drawn"])
     busy = f'{still["cpu_ms"] / still["seconds"] / 10:.3f}'.rstrip("0").rstrip(".")
-    strip = "".join(f'<li class="{"" if frames else "none"}" style="--part:{frames / busiest:.4f};--at:{at}"><i data-tip="{frames} frame{"" if frames == 1 else "s"}"></i></li>' for at, frames in enumerate(drawn))
+    names = [f'{frames} frame{"" if frames == 1 else "s"}' for frames in drawn]
+    strip = "".join(f'<li class="{"" if frames else "none"}" style="--part:{frames / busiest:.4f};--at:{at}"><i data-tip="{name}"></i></li>' for at, (frames, name) in enumerate(zip(drawn, names)))
+    told_strip = [told("column", "time", "", "", ""), *(told("bar", f"{at / 4:g} s", frames, name, "main") for at, (frames, name) in enumerate(zip(drawn, names))),
+                  *(told("moment", "A switch turns", second) for second in rest["turns"])]
     marks = "".join(f'<span style="--at:{4 * second}">A switch turns</span>' for second in rest["turns"])
     parts.append(panel(
         "rest", "At rest, nothing runs", "It draws while something moves, and then it stops. This is a window for ten seconds.",
@@ -172,7 +195,7 @@ def page():
           "columns": [figure("Processor", busy, "%"),
                       figure("Wakeups", f'{still["wakeups"] / still["seconds"]:.1f}', "a second"),
                       figure("Frames", still["frames"], "")],
-          "after": f'<div class="strip"><ol class="bars" role="img" aria-label="Frames only where a switch turns, and none between">{strip}</ol><p aria-hidden="true">{marks}</p></div>'}],
+          "after": (f'<div class="strip"><ol class="bars" role="img" aria-label="Frames only where a switch turns, and none between">{strip}</ol><p aria-hidden="true">{marks}</p></div>', told_strip)}],
         (("Window", "One switch, that a timer turns every four seconds"), ("At rest", f'{still["seconds"]} seconds of the same window, untouched'),
          ("Processor", "Of one core, with all of its threads"), ("Single frames", "Two seconds after the last movement, the library gives back the memory that it took")), data))
 

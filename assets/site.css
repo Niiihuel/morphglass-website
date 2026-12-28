@@ -2221,6 +2221,38 @@ footer .legal {
     animation-delay: .12s;
 }
 
+/* The library's own charts, over the drawing of one of the panels (site.js). */
+.performance {
+    position: relative;
+}
+
+.stage.plot {
+    position: absolute;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .14s;
+}
+
+.stage.plot.there {
+    pointer-events: auto;
+    opacity: 1;
+}
+
+.drawing {
+    transition: opacity .14s;
+}
+
+.drawn .drawing {
+    opacity: 0;
+}
+
+.performance:has(.views [value="1"]:checked) .plot {
+    visibility: hidden;
+}
+
 .figures table {
     font-variant-numeric: tabular-nums;
 }
