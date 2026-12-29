@@ -360,7 +360,7 @@ def document(title, description, body, depth, kind, extra=""):
 </html>
 """
     # Links are written from the root, as /docs/…, so that the site can live in any directory.
-    return re.sub(r'(href|src|data-src|srcset)="/(?!/)', rf'\1="{root}', page)
+    return re.sub(r'(href|src|data-src|srcset|poster)="/(?!/)', rf'\1="{root}', page)
 
 
 def preview(name, picture, label, query=None):
@@ -371,6 +371,17 @@ def preview(name, picture, label, query=None):
 <img class="dark" src="/assets/shots/{picture}-dark.webp" alt="" width="760" height="520" loading="lazy">
 </div>
 <figcaption><span>The component itself, running here. Play with it.</span><a href="/gallery/?{query.replace('&amp;embed', '')}">{icon("expand")}Open in the gallery</a></figcaption>
+</figure>"""
+
+
+# Cloudflare Pages gives no part of a file. Without one Safari does not play, and Chrome does not move to another moment, so
+# they get it in pieces. Firefox plays it whole.
+FILM = """<figure class="preview movie" id="film">
+<video controls playsinline preload="none" poster="/assets/film/film.webp" width="2560" height="1440" aria-label="Meet Morphglass, a film with music and without speech">
+<source src="/assets/film/film/film.m3u8" type="application/vnd.apple.mpegurl">
+<source src="/assets/film/film.mp4" type='video/mp4; codecs="av01.0.12M.10, mp4a.40.2"'>
+</video>
+<figcaption><span>Meet Morphglass, in two minutes. The library drew every frame of it.</span></figcaption>
 </figure>"""
 
 
@@ -402,6 +413,8 @@ def article(page, docs, components):
     parts = [f"<h1>{html.escape(page.title)}</h1>", f'<p class="lead">{inline(page.summary)}</p>']
     if page.slug == "first-screen":
         parts.append(preview("Counter", "counter", "The counter this page builds", "scene=counter"))
+    elif page.slug == "introduction":
+        parts.append(FILM)
     elif page.demo:
         picture = next(each.slug for each in components if each.demo == page.demo)
         parts.append(preview(page.demo, picture, f"{page.demo}, running"))
@@ -468,7 +481,7 @@ def check(components):
     pages = {path: path.read_text() for path in OUT.rglob("*.html") if "gallery" not in path.relative_to(OUT).parts}
     anchors = {path: set(re.findall(r'\bid="([^"]+)"', text)) for path, text in pages.items()}
     for path, text in pages.items():
-        for link in re.findall(r'(?:href|src|data-src|srcset)="([^"]+)"', text):
+        for link in re.findall(r'(?:href|src|data-src|srcset|poster)="([^"]+)"', text):
             # The other one is the base of 404.html.
             if re.match(r"https?:|/$", link):
                 continue

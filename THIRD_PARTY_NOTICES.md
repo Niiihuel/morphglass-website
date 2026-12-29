@@ -21,6 +21,14 @@ What this site has of others. The library, and what it is made of, has its own i
 
 NASA does not endorse Morphglass.
 
+## The film of the introduction
+
+- **Location:** `assets/film/film.*` and `assets/film/film`
+- **What it shows of others:** the videos and the photograph above, the gallery's photographs (CC0 1.0), and the devices below
+- **Sounds:** [BigSoundBank](https://bigsoundbank.com), CC0 1.0
+- **Music:** generated with [ACE-Step 1.5 XL Turbo](https://huggingface.co/ACE-Step/acestep-v15-xl-turbo), MIT License
+- **Typeface:** [Mona Sans](https://github.com/github/mona-sans), SIL Open Font License 1.1
+
 ## react-mockframe
 
 - **Location:** The proportions of the iPhone, the MacBook Pro and the buttons of the Android phone in `app/Film/Devices.cpp`, which draws them with views

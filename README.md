@@ -32,6 +32,7 @@ python3 build.py --app --shots missing
 | The landing | `landing.html` |
 | The scenes of the landing, which the scroll plays | `app/Film` |
 | The charts over the figures of the performance | `app/Performance` |
+| The film of the introduction | `assets/film/film.mp4` and, in pieces for Safari and Chrome, `assets/film/film` |
 | The look and the behavior | `assets/site.css` and `assets/site.js` |
 | The page of the performance | `performance.py`, that draws `bench/results.json` |
 | Where it is published | `wrangler.jsonc` and `app/_headers`, for Cloudflare |
