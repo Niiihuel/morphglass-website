@@ -220,10 +220,13 @@ def read_docs():
     return [Page(name, "docs", (SITE / f"docs/{name}.md").read_text()) for name in DOCS]
 
 
+# The summary of what the library has and nobody wrote about yet.
+UNWRITTEN = "New in Morphglass. Its guide is still to be written."
+
+
 def read_components():
     pages = [Page(path.stem, "components", path.read_text()) for path in SITE.glob("components/*.md")]
-    # What the library has and nobody wrote about yet.
-    pages += [Page(slug(name), "components", f"title: {name}\nsummary: New in Morphglass. Its guide is still to be written.\n\n")
+    pages += [Page(slug(name), "components", f"title: {name}\nsummary: {UNWRITTEN}\n\n")
               for name in NAMES if name not in {page.demo for page in pages}]
     return sorted(pages, key=lambda page: (list(GROUPS).index(page.group), page.title))
 
@@ -386,24 +389,21 @@ FILM = """<figure class="preview movie" id="film">
 
 
 def sidebar(pages, current):
-    out = ['<nav class="sidebar" aria-label="Pages"><div>']
-    folds = pages[0].section == "components"
-    if folds:
+    out = ['<nav class="sidebar" aria-label="Pages">']
+    if pages[0].section == "components":
         mark = "" if current else ' aria-current="page"'
         out.append(f'<label class="filter" hidden>{icon("filter")}<input type="search" placeholder="Filter" autocomplete="off" '
                    f'spellcheck="false" aria-label="Filter the components"></label>'
-                   f'<a class="overview" href="/components/"{mark}>{symbol("square.grid.2x2")}Overview</a>')
+                   f'<div><section><ul><li><a href="/components/"{mark}>Overview</a></li></ul></section>')
+    else:
+        out.append("<div>")
     for group in dict.fromkeys(page.group for page in pages):
-        if folds:
-            opened = " open" if current and current.group == group else ""
-            out.append(f'<details{opened}><summary>{icon("next")}{symbol(GROUPS[group][0])}{html.escape(group)}</summary><ul>')
-        else:
-            out.append(f"<h2>{html.escape(group)}</h2><ul>")
+        out.append(f"<section><h2>{html.escape(group)}</h2><ul>")
         for page in pages:
             if page.group == group:
                 mark = ' aria-current="page"' if page is current else ""
                 out.append(f'<li><a href="/{page.url}"{mark}>{html.escape(page.title)}</a></li>')
-        out.append("</ul></details>" if folds else "</ul>")
+        out.append("</ul></section>")
     return "".join(out) + "</div></nav>"
 
 
@@ -445,7 +445,8 @@ def overview(components):
             if page.group == group:
                 parts.append(f'<li><a href="/{page.url}"><span class="shot"><img class="light" src="/assets/tiles/{page.slug}-light.webp" '
                              f'alt="" width="320" height="180" loading="lazy"><img class="dark" src="/assets/tiles/{page.slug}-dark.webp" '
-                             f'alt="" width="320" height="180" loading="lazy"></span>{html.escape(page.title)}</a></li>')
+                             f'alt="" width="320" height="180" loading="lazy"></span><strong>{html.escape(page.title)}</strong>'
+                             f'{"" if page.summary == UNWRITTEN else html.escape(page.summary)}</a></li>')
         parts.append("</ul>")
     return document("Components – Morphglass", f"The {len(components)} components of Morphglass, live.",
                     f'<div class="layout wide">{sidebar(components, None)}<main id="main"><article>{"".join(parts)}</article></main></div>',

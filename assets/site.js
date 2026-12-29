@@ -259,24 +259,20 @@ const sidebar = document.querySelector(".sidebar"), menu = document.querySelecto
 if (sidebar) {
     const chosen = sidebar.querySelector("[aria-current]");
     if (chosen) {
-        const list = sidebar.firstElementChild;
+        const list = sidebar.querySelector("div");
         list.scrollTop = chosen.offsetTop - list.clientHeight / 2;
     }
     const filter = sidebar.querySelector(".filter");
     if (filter) {
-        const field = filter.querySelector("input"), groups = [...sidebar.querySelectorAll("details")];
-        let opened, last = "";
+        const field = filter.querySelector("input"), groups = [...sidebar.querySelectorAll("section")];
         filter.hidden = false;
         field.addEventListener("input", () => {
             const text = field.value.trim().toLowerCase();
-            if (!last) opened = groups.map(group => group.open);
-            last = text;
-            groups.forEach((group, index) => {
+            for (const group of groups) {
                 const items = [...group.querySelectorAll("li")];
                 items.forEach(item => item.hidden = !item.textContent.toLowerCase().includes(text));
                 group.hidden = items.every(item => item.hidden);
-                group.open = text ? true : opened[index];
-            });
+            }
         });
         field.addEventListener("keydown", event => {
             const first = event.key === "Enter" && field.value.trim() && sidebar.querySelector("li:not([hidden]) a");

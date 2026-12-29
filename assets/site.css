@@ -182,7 +182,7 @@ button {
 
 /* Glass */
 
-.sidebar > div, .palette {
+.palette {
     background: var(--glass);
     -webkit-backdrop-filter: blur(22px) saturate(1.7);
     backdrop-filter: blur(22px) saturate(1.7);
@@ -476,159 +476,65 @@ button {
 
 .layout {
     display: grid;
-    grid-template-columns: 264px minmax(0, 760px) 200px;
+    grid-template-columns: 200px minmax(0, 760px) 200px;
     justify-content: center;
-    gap: 0 56px;
+    gap: 0 50px;
     padding: 0 28px;
 }
 
 .layout.wide {
-    grid-template-columns: 264px minmax(0, 1016px);
+    grid-template-columns: 200px minmax(0, 1010px);
 }
 
 .sidebar {
     position: sticky;
-    top: 62px;
-    height: calc(100vh - 76px);
-    margin: 62px 0 14px;
+    top: 48px;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 48px);
+    padding-top: 24px;
+    font-size: 14px;
 }
 
+/* What goes past its edges fades there. The sides are the room of the ring of the focus. */
 .sidebar > div {
-    height: 100%;
-    padding: 18px 12px 24px;
+    min-height: 0;
+    margin: 0 -8px;
+    padding: 20px 8px 48px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: transparent transparent;
-    border-radius: 28px;
-    background: var(--shade);
-    box-shadow: var(--rim);
-}
-
-.sidebar > div:is(:hover, :focus-within) {
-    scrollbar-color: color-mix(in srgb, var(--text) 26%, transparent) transparent;
-}
-
-/* Its own bar has no arrows, stays clear of the round corners, and takes its place from the padding. */
-@media (hover: hover) and (pointer: fine) {
-    @supports selector(::-webkit-scrollbar) {
-        .sidebar > div, .sidebar > div:is(:hover, :focus-within) {
-            padding-right: 2px;
-            overflow-y: scroll;
-            scrollbar-width: auto;
-            scrollbar-color: auto;
-        }
-
-        .sidebar > div::-webkit-scrollbar {
-            width: 10px;
-        }
-
-        .sidebar > div::-webkit-scrollbar-button {
-            display: none;
-        }
-
-        .sidebar > div::-webkit-scrollbar-track {
-            margin: 22px 0;
-            background: none;
-        }
-
-        .sidebar > div::-webkit-scrollbar-thumb {
-            border: 3px solid transparent;
-            border-radius: 5px;
-            background: transparent content-box;
-        }
-
-        .sidebar > div:is(:hover, :focus-within)::-webkit-scrollbar-thumb {
-            background-color: color-mix(in srgb, var(--text) 26%, transparent);
-        }
-
-        .sidebar > div::-webkit-scrollbar-thumb:is(:hover, :active) {
-            background-color: color-mix(in srgb, var(--text) 46%, transparent);
-        }
-    }
-}
-
-/* What goes past its edges fades there. */
-@media (min-width: 861px) {
-    .sidebar > div::before, .sidebar > div::after {
-        position: sticky;
-        z-index: 1;
-        display: block;
-        pointer-events: none;
-        content: "";
-    }
-
-    .sidebar > div::before {
-        top: -18px;
-        height: 18px;
-        margin-top: -18px;
-        background: linear-gradient(var(--shade), transparent);
-    }
-
-    .sidebar > div::after {
-        bottom: -24px;
-        height: 24px;
-        margin-bottom: -24px;
-        background: linear-gradient(transparent, var(--shade));
-    }
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(transparent, #000 20px, #000 calc(100% - 48px), transparent);
+    mask-image: linear-gradient(transparent, #000 20px, #000 calc(100% - 48px), transparent);
 }
 
 .sidebar h2, .toc h2 {
-    padding: 0 12px;
+    margin-bottom: 6px;
     font-size: 13px;
     font-weight: 600;
     letter-spacing: 0;
-    line-height: 1.4;
+    line-height: 1.6;
     color: var(--soft);
 }
 
-.sidebar ul {
-    margin: 6px 0 22px;
+.sidebar section {
+    margin-bottom: 26px;
 }
 
-.sidebar li + li, .sidebar details {
-    margin-top: 3px;
-}
-
-.sidebar a {
+.sidebar a, .toc a {
     display: block;
-    padding: 4px 12px;
-    border-radius: 11px;
-    font-size: 15px;
-    color: var(--text);
-}
-
-.sidebar .overview, .sidebar summary {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 6px 12px 6px 8px;
-    border-radius: 11px;
-    font-size: 15px;
-    font-weight: 550;
-    cursor: pointer;
-    list-style: none;
-}
-
-.sidebar .overview {
-    padding-left: 27px;
-}
-
-.sidebar summary::-webkit-details-marker {
-    display: none;
-}
-
-.sidebar summary > .icon {
-    width: 10px;
-    height: 10px;
-    flex: none;
-    stroke-width: 3;
+    padding: 4px 0;
     color: var(--soft);
-    transition: rotate .25s cubic-bezier(.2, .9, .3, 1);
 }
 
-.sidebar [open] > summary > .icon {
-    rotate: 90deg;
+.sidebar a:hover, .toc a:hover {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.sidebar a[aria-current], .toc a.here {
+    color: var(--text);
+    font-weight: 550;
 }
 
 .symbol {
@@ -638,23 +544,13 @@ button {
     color: var(--link);
 }
 
-.sidebar details ul {
-    margin: 3px 0 10px;
-}
-
-.sidebar details a {
-    padding-left: 58px;
-}
-
 .filter {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 12px;
-    padding: 0 12px;
-    border-radius: 18px;
+    margin-top: 12px;
     color: var(--soft);
-    background: var(--fill);
+    border-bottom: 1px solid var(--line);
 }
 
 .filter[hidden], .sidebar [hidden] {
@@ -662,35 +558,25 @@ button {
 }
 
 .filter:focus-within {
-    outline: 2px solid var(--link);
+    border-color: var(--link);
 }
 
 .filter .icon {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     flex: none;
 }
 
 .filter input {
     width: 100%;
-    height: 36px;
+    height: 34px;
+    padding: 0;
     font: inherit;
-    font-size: 15px;
     color: var(--text);
     border: 0;
     outline: 0;
     background: none;
     appearance: none;
-}
-
-.sidebar summary:hover, .sidebar a:hover {
-    text-decoration: none;
-    background: color-mix(in srgb, var(--text) 6%, transparent);
-}
-
-.sidebar a[aria-current] {
-    font-weight: 600;
-    background: var(--fill);
 }
 
 main {
@@ -720,46 +606,31 @@ main {
     font-size: 14px;
 }
 
-.toc h2 {
-    margin-bottom: 8px;
-}
-
-.toc a {
-    display: block;
-    padding: 4px 12px;
-    color: var(--soft);
-}
-
 .toc .level3 a {
-    padding-left: 26px;
-}
-
-.toc a.here {
-    color: var(--text);
-    font-weight: 550;
+    padding-left: 14px;
 }
 
 article h1 {
-    font-size: clamp(2.35rem, 5vw, 3rem);
-    letter-spacing: -.034em;
+    font-size: clamp(2rem, 4vw, 2.35rem);
+    letter-spacing: -.03em;
 }
 
 .lead {
     max-width: 58ch;
-    margin: 14px 0 34px;
-    font-size: 1.24rem;
-    line-height: 1.42;
+    margin: 10px 0 32px;
+    font-size: 1.1rem;
+    line-height: 1.45;
     color: var(--soft);
 }
 
 article h2 {
-    margin: 60px 0 16px;
-    font-size: 1.65rem;
+    margin: 52px 0 14px;
+    font-size: 1.35rem;
 }
 
 article h3 {
-    margin: 36px 0 12px;
-    font-size: 1.2rem;
+    margin: 32px 0 10px;
+    font-size: 1.1rem;
 }
 
 article > p, article > ul {
@@ -802,6 +673,16 @@ code, pre {
     margin: 0 0 24px;
     border-radius: var(--round);
     background: var(--shade);
+}
+
+article .code {
+    border-radius: 14px;
+    background: none;
+    box-shadow: 0 0 0 1px var(--line);
+}
+
+article .copy {
+    background: var(--ground);
 }
 
 .code pre {
@@ -947,6 +828,11 @@ td code {
     box-shadow: 0 0 0 1px var(--line);
 }
 
+article .stage {
+    border-radius: 16px;
+    background: var(--ground);
+}
+
 .stage img, .stage iframe {
     position: absolute;
     inset: 0;
@@ -988,7 +874,7 @@ td code {
     width: 100%;
     height: auto;
     aspect-ratio: 16 / 9;
-    border-radius: 28px;
+    border-radius: 16px;
     background: #000;
     box-shadow: 0 0 0 1px var(--line);
 }
@@ -1100,32 +986,47 @@ td code {
     margin-left: auto;
 }
 
+/* A sheet of lines, where every component has a cell. */
 article > .thumbnails {
     display: grid;
     max-width: none;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 28px 22px;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1px;
+    padding: 1px;
+}
+
+.thumbnails li {
+    box-shadow: 0 0 0 1px var(--line);
 }
 
 .thumbnails a {
     display: block;
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: -.01em;
-    color: var(--text);
+    height: 100%;
+    padding: 14px 14px 20px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--soft);
 }
 
 .thumbnails a:hover {
-    color: var(--link);
     text-decoration: none;
+    background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+
+.thumbnails strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
 }
 
 .shot {
     display: block;
-    margin-bottom: 11px;
+    margin-bottom: 14px;
     overflow: hidden;
     aspect-ratio: 16 / 9;
-    border-radius: 20px;
+    border-radius: 10px;
     background: var(--shade);
 }
 
@@ -2391,7 +2292,7 @@ footer .legal {
 
 @media (max-width: 1240px) {
     .layout {
-        grid-template-columns: 250px minmax(0, 760px);
+        grid-template-columns: 200px minmax(0, 760px);
         gap: 0 40px;
     }
 
@@ -2414,11 +2315,11 @@ footer .legal {
 
     article > .thumbnails {
         grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-        gap: 20px 14px;
     }
 
     .thumbnails a {
-        font-size: 15px;
+        padding: 10px 10px 14px;
+        font-size: 13px;
     }
 
     .sidebar {
@@ -2429,17 +2330,17 @@ footer .legal {
         left: 14px;
         height: auto;
         max-height: calc(100dvh - 74px);
-        margin: 0;
+        padding: 4px 22px 0;
+        font-size: 16px;
+        border-radius: 28px;
+        background: color-mix(in srgb, var(--glass) 100%, var(--raised) 60%);
+        -webkit-backdrop-filter: blur(22px) saturate(1.7);
+        backdrop-filter: blur(22px) saturate(1.7);
+        box-shadow: var(--rim), var(--lift);
         visibility: hidden;
         opacity: 0;
         translate: 0 -10px;
         transition: opacity .2s, translate .3s cubic-bezier(.2, .9, .3, 1), visibility 0s .2s;
-    }
-
-    .sidebar > div {
-        max-height: calc(100dvh - 74px);
-        background: color-mix(in srgb, var(--glass) 100%, var(--raised) 60%);
-        box-shadow: var(--rim), var(--lift);
     }
 
     .sidebar.open {
@@ -2564,9 +2465,15 @@ footer .legal {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-    .bar::before, .curtain, .sidebar > div, .palette, .action.quiet {
+    .bar::before, .curtain, .palette, .action.quiet {
         background: var(--raised);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) and (max-width: 860px) {
+    .sidebar {
+        background: var(--raised);
     }
 }
