@@ -224,7 +224,7 @@ button {
 }
 
 .bar > div, .fly > div {
-    width: min(1024px, 100% - 44px);
+    width: min(1260px, 100% - 56px);
     margin: 0 auto;
 }
 
@@ -320,9 +320,20 @@ button {
 
 .fly > div {
     display: grid;
-    grid-template-columns: max-content max-content;
-    gap: 72px;
-    padding: 18px 0 30px;
+    gap: 64px;
+    padding: 18px 0 34px;
+}
+
+#fly-start > div {
+    grid-template-columns: 1fr max-content min(30%, 340px);
+}
+
+#fly-components > div {
+    grid-template-columns: max-content 1fr;
+}
+
+#fly-guidelines > div {
+    grid-template-columns: 1fr 1fr;
 }
 
 .fly h2, footer h2 {
@@ -358,16 +369,48 @@ button {
     color: var(--text);
 }
 
-.fly .large {
-    columns: 2;
-    column-gap: 44px;
-}
-
 .fly .large a {
     padding: 4px 0;
     font-size: 20px;
     letter-spacing: -.022em;
     line-height: 1.25;
+}
+
+.fly .guides, .fly .pictures {
+    display: grid;
+    gap: 16px 28px;
+    margin-top: 10px;
+}
+
+.fly .guides {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+
+#fly-components .pictures {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px 20px;
+}
+
+.fly .guides a, .fly .pictures a {
+    width: auto;
+    padding: 0;
+}
+
+.fly .guides a {
+    font-size: 15px;
+}
+
+.fly small {
+    display: block;
+    margin-top: 1px;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--soft);
+}
+
+.fly .shot {
+    margin-bottom: 7px;
 }
 
 .curtain {
@@ -1663,7 +1706,7 @@ footer {
 }
 
 footer > div {
-    max-width: 1024px;
+    max-width: 1260px;
     margin: 0 auto;
 }
 
@@ -1771,7 +1814,7 @@ footer .legal {
 .performance {
     --blue: var(--button);
     /* The column of the bar. */
-    width: min(1024px, 100% - 44px);
+    width: min(1260px, 100% - 56px);
     margin: 0 auto;
 }
 

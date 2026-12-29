@@ -281,23 +281,30 @@ def links(items):
 
 
 def directory():
-    """The pages that the menus of the bar and the foot of every page list."""
+    """The pages that the foot of every page lists."""
     def guides(group):
         return [(page.title, f"/{page.url}") for page in read_docs() if page.group == group]
 
-    components = {page.slug: page for page in read_components()}
     return {"start": guides("Get Started"), "guidelines": guides("Guidelines"),
-            "sections": [(title, f"/components/#{slug(html.escape(title))}") for title in GROUPS],
-            "popular": [(components[name].title, f"/{components[name].url}") for name in POPULAR]}
+            "sections": [(title, f"/components/#{slug(html.escape(title))}") for title in GROUPS]}
 
 
-def menu(name, title, url, current, large, small):
-    """A link of the bar, and what it unfolds: large links, and small ones under a title."""
+def guides(pages):
+    return '<ul class="guides">' + "".join(
+        f'<li><a href="/{page.url}">{html.escape(page.title)}<small>{html.escape(page.summary)}</small></a></li>' for page in pages) + "</ul>"
+
+
+def shot(name):
+    return (f'<span class="shot"><img class="light" src="/assets/tiles/{name}-light.webp" alt="" width="320" height="180" loading="lazy">'
+            f'<img class="dark" src="/assets/tiles/{name}-dark.webp" alt="" width="320" height="180" loading="lazy"></span>')
+
+
+def menu(name, title, url, current, *groups):
+    """A link of the bar, and what it unfolds: groups of links, each under a title."""
     mark = ' aria-current="true"' if current else ""
     return (f'<li><a href="{url}"{mark}>{title}</a><button class="unfold" type="button" aria-expanded="false" '
             f'aria-controls="fly-{name}" aria-label="{title} menu">{icon("next")}</button><div class="fly" id="fly-{name}"><div>'
-            f'<div><h2>{large[0]}</h2>{links(large[1]).replace("<ul>", "<ul class=large>")}</div>'
-            f'<div><h2>{small[0]}</h2>{links(small[1])}</div></div></div></li>')
+            + "".join(f"<div><h2>{heading}</h2>{content}</div>" for heading, content in groups) + "</div></div></li>")
 
 
 def document(title, description, body, depth, kind, extra=""):
@@ -305,11 +312,18 @@ def document(title, description, body, depth, kind, extra=""):
     lists = directory()
     pages = f'<button class="round menu" type="button" aria-label="Pages" aria-expanded="false">{symbol("sidebar.left")}</button>' \
         if kind in ("docs", "guidelines", "components") else ""
-    menus = (menu("start", "Get Started", "/docs/introduction/", kind == "docs", ("Learn Morphglass", lists["start"]), ("Project", PROJECT))
+    docs, components = read_docs(), {page.slug: page for page in read_components()}
+    start, design = ([page for page in docs if page.group == group] for group in ("Get Started", "Guidelines"))
+    film = ('<ul class="pictures"><li><a href="/docs/introduction/#film"><span class="shot"><img src="/assets/film/cover.webp" alt="" '
+            'width="720" height="405" loading="lazy"></span>Meet Morphglass, in two minutes</a></li></ul>')
+    popular = '<ul class="pictures">' + "".join(
+        f'<li><a href="/{components[name].url}">{shot(name)}{html.escape(components[name].title)}</a></li>' for name in POPULAR) + "</ul>"
+    menus = (menu("start", "Get Started", "/docs/introduction/", kind == "docs",
+                  ("Learn Morphglass", guides(start)), ("Project", links(PROJECT)), ("The film", film))
              + menu("components", "Components", "/components/", kind == "components",
-                    ("Browse by purpose", lists["sections"]), ("Popular", lists["popular"]))
+                    ("Browse by purpose", links(lists["sections"]).replace("<ul>", "<ul class=large>")), ("Popular", popular))
              + menu("guidelines", "Guidelines", "/docs/liquid-glass/", kind == "guidelines",
-                    ("Design", lists["guidelines"][:5]), ("Interaction", lists["guidelines"][5:]))
+                    ("Design", guides(design[:5])), ("Interaction", guides(design[5:])))
              + f'<li><a href="/performance/"{" aria-current=true" if kind == "performance" else ""}>Performance</a></li>')
     foot = "".join(f"<div><h2>{title}</h2>{links(items)}</div>" for title, items in (
         ("Get Started", lists["start"]), ("Components", lists["sections"]), ("Guidelines", lists["guidelines"]), ("Project", PROJECT)))
@@ -443,9 +457,7 @@ def overview(components):
         parts.append(f'<h2 id="{slug(html.escape(group))}">{html.escape(group)}</h2><ul class="thumbnails">')
         for page in components:
             if page.group == group:
-                parts.append(f'<li><a href="/{page.url}"><span class="shot"><img class="light" src="/assets/tiles/{page.slug}-light.webp" '
-                             f'alt="" width="320" height="180" loading="lazy"><img class="dark" src="/assets/tiles/{page.slug}-dark.webp" '
-                             f'alt="" width="320" height="180" loading="lazy"></span><strong>{html.escape(page.title)}</strong>'
+                parts.append(f'<li><a href="/{page.url}">{shot(page.slug)}<strong>{html.escape(page.title)}</strong>'
                              f'{"" if page.summary == UNWRITTEN else html.escape(page.summary)}</a></li>')
         parts.append("</ul>")
     return document("Components – Morphglass", f"The {len(components)} components of Morphglass, live.",
