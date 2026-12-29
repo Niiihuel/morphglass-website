@@ -19,8 +19,9 @@
 using namespace morphglass;
 
 // clang-format off
-EM_JS(char *, performance_figures, (int panel), {
-    return stringToNewUTF8(globalThis.parent.document.querySelectorAll("[data-chart]")[panel]?.dataset.chart ?? "");
+// Those of the panel that the scene is in.
+EM_JS(char *, performance_figures, (), {
+    return stringToNewUTF8(globalThis.frameElement?.closest("[data-chart]")?.dataset.chart ?? "");
 });
 
 // Whether the page has its columns one under the other.
@@ -57,8 +58,8 @@ using Row = std::vector<Column>;
 using Metric = std::vector<Row>;
 
 // A line for each thing, and a tab between its parts, as performance.py writes them.
-std::vector<Metric> readFigures(int panel) {
-    char *written = performance_figures(panel);
+std::vector<Metric> readFigures() {
+    char *written = performance_figures();
     const std::string text = written;
     std::free(written);
     std::vector<Metric> metrics;
@@ -333,19 +334,7 @@ class PerformanceController final : public ViewController {
         shown = nullptr;
     }
 
-    void show(int panel, size_t metric) {
-        if (panel != panel_) {
-            panel_ = panel;
-            metrics_ = readFigures(panel);
-            metric_ = metric < metrics_.size() ? metric : 0;
-            for (const auto &row : std::exchange(rows_, {})) {
-                for (const auto &column : row) {
-                    column->removeFromSuperview();
-                }
-            }
-            fill();
-            return;
-        }
+    void show(size_t metric) {
         if (metric >= metrics_.size() || metric == metric_) {
             return;
         }
@@ -361,7 +350,8 @@ class PerformanceController final : public ViewController {
         ViewController::viewDidLoad();
         // That of the card around it (--shade, in site.css).
         view()->setBackgroundColor(Color::secondarySystemBackground());
-        show(0, 0);
+        metrics_ = readFigures();
+        fill();
     }
 
     void viewDidLayoutSubviews() override {
@@ -421,16 +411,15 @@ class PerformanceController final : public ViewController {
         view()->setNeedsLayout();
     }
 
-    int panel_ = -1;
     std::vector<Metric> metrics_;
     size_t metric_ = 0;
     std::vector<std::vector<std::shared_ptr<ColumnView>>> rows_;
 };
 } // namespace
 
-extern "C" EMSCRIPTEN_KEEPALIVE void performance_show(int panel, int metric) {
-    if (shown && panel >= 0 && metric >= 0) {
-        shown->show(panel, static_cast<size_t>(metric));
+extern "C" EMSCRIPTEN_KEEPALIVE void performance_show(int metric) {
+    if (shown && metric >= 0) {
+        shown->show(static_cast<size_t>(metric));
     }
 }
 

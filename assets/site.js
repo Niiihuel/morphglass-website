@@ -121,6 +121,7 @@ addEventListener("message", event => {
         // The picture stays.
         stop(stage);
         if (stage.closest(".film")) cut();
+        stage.closest(".charts")?.classList.add("plain");
         const caption = stage.parentElement.querySelector("figcaption span");
         if (caption) {
             caption.textContent = "A picture: this browser has neither WebGPU nor WebGL 2.";
@@ -129,9 +130,9 @@ addEventListener("message", event => {
     }
     stage.classList.add("live");
     dressScenes();
-    if (stage === plot) {
+    if (stage.matches(".plot")) {
         frame.tabIndex = -1;
-        draw();
+        draw(stage.parentElement);
     }
     if (stage.closest(".film")) {
         frame.tabIndex = -1;
@@ -391,57 +392,31 @@ for (const card of cards) {
     grown.observe(card);
 }
 
-// The library draws its own figures where there is a pointer: one scene (app/Performance) that goes to the panel in the middle of
-// the window. The page's drawing stays under it, for who reads it aloud and for where there is no scene.
-
-const plot = document.createElement("div");
-let plotted = null;
-function place(drawing) {
-    const {left, top, width, height} = drawing.getBoundingClientRect();
-    const around = plot.parentElement.getBoundingClientRect();
-    Object.assign(plot.style, {left: `${left - around.left}px`, top: `${top - around.top}px`, width: `${width}px`, height: `${height}px`});
-}
-
-function draw() {
-    const middle = innerHeight / 2;
-    const away = card => {
-        const {top, bottom} = card.getBoundingClientRect();
-        return Math.max(top - middle, middle - bottom, 0);
-    };
-    const card = cards.reduce((nearest, each) => away(each) < away(nearest) ? each : nearest);
-    const drawing = [...card.querySelectorAll(".drawing")].find(each => each.offsetParent);
+// Where there is a pointer the library draws them: a scene (app/Performance) in each panel, over the page's drawing. That one is for
+// a finger, for who reads it aloud, and for where there is no scene.
+function draw(card) {
+    const plot = card.querySelector(".plot"), drawing = [...card.querySelectorAll(".drawing")].find(each => each.offsetParent);
     // None while the tables show.
-    if (!drawing) return;
-    place(drawing);
-    const frame = plot.querySelector("iframe");
-    if (!plot.matches(".live") || !frame) return;
-    const metric = Number(drawing.parentElement.dataset.view);
-    if (plotted?.card === card && plotted.metric === metric) return;
-    const moves = plotted?.card !== card;
-    plotted?.card.classList.toggle("drawn", !moves);
-    plotted = {card, metric};
-    frame.contentWindow.Module._performance_show(cards.indexOf(card), metric);
-    if (!moves) return;
-    // It shows once it has the figures of this panel.
-    plot.classList.remove("there");
-    clearTimeout(draw.later);
-    draw.later = setTimeout(() => {
-        plot.classList.add("there");
-        card.classList.add("drawn");
-    }, 160);
+    if (!plot || !drawing) return;
+    const {offsetLeft: left, offsetTop: top, offsetWidth: width, offsetHeight: height} = drawing;
+    Object.assign(plot.style, {left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`});
+    if (plot.matches(".live")) {
+        plot.querySelector("iframe").contentWindow.Module._performance_show(Number(drawing.parentElement.dataset.view));
+    }
 }
 
 if (cards.length && matchMedia("(hover: hover) and (pointer: fine)").matches && !navigator.connection?.saveData) {
-    plot.className = "stage plot";
-    plot.dataset.src = "/gallery/?backend=webgl&scene=performance";
-    plot.dataset.title = "The same figures, drawn by Morphglass";
-    plot.setAttribute("aria-hidden", "true");
-    addEventListener("load", () => {
-        document.querySelector(".performance").append(plot);
-        draw();
-        run(plot);
-        addEventListener("scroll", draw, {passive: true});
-        addEventListener("resize", draw);
-        document.querySelector(".performance").addEventListener("change", draw);
-    });
+    const sizes = new ResizeObserver(entries => entries.forEach(({target}) => draw(target)));
+    for (const card of cards) {
+        const plot = document.createElement("div");
+        plot.className = "stage plot";
+        plot.dataset.src = "/gallery/?backend=webgl&scene=performance";
+        plot.dataset.title = "The same figures, drawn by Morphglass";
+        plot.setAttribute("aria-hidden", "true");
+        card.append(plot);
+        sizes.observe(card);
+    }
+    document.querySelector(".performance").addEventListener("change", () => cards.forEach(draw));
+} else {
+    cards.forEach(card => card.classList.add("plain"));
 }

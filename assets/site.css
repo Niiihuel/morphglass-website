@@ -1952,33 +1952,33 @@ footer .legal {
     gap: 30px 44px;
 }
 
+/* The texts are as the library's, to half a point: nothing moves when its charts come over them. */
 .column {
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
+    font-family: "Inter Website", Inter, system-ui, sans-serif;
 }
 
 .column h3 {
     font-size: 15px;
     font-weight: 500;
-    letter-spacing: -.008em;
-    line-height: 1.35;
+    letter-spacing: 0;
+    line-height: 22px;
     color: var(--soft);
 }
 
 .figure {
-    font-size: clamp(2.3rem, 4.3vw, 3.3rem);
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -.045em;
-    line-height: 1.12;
+    font-size: clamp(37px, 19cqw, 52px);
+    font-weight: 700;
+    line-height: 56px;
     white-space: nowrap;
 }
 
 .figure small {
-    margin-left: .22em;
+    margin-left: 4px;
     font-size: .42em;
     font-weight: 500;
-    letter-spacing: -.01em;
     color: var(--soft);
 }
 
@@ -2175,8 +2175,8 @@ footer .legal {
     animation-delay: .12s;
 }
 
-/* The library's own charts, over the drawing of one of the panels (site.js). */
-.performance {
+/* The library's own charts, over the page's drawing (site.js). That one keeps its bars to itself where they are to come. */
+.charts {
     position: relative;
 }
 
@@ -2185,26 +2185,12 @@ footer .legal {
     border-radius: 0;
     background: none;
     box-shadow: none;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity .14s;
 }
 
-.stage.plot.there {
-    pointer-events: auto;
-    opacity: 1;
-}
-
-.drawing {
-    transition: opacity .14s;
-}
-
-.drawn .drawing {
-    opacity: 0;
-}
-
-.performance:has(.views [value="1"]:checked) .plot {
-    visibility: hidden;
+@media (hover: hover) and (pointer: fine) and (scripting: enabled) {
+    .charts:not(.plain) :is(.bars, .meter, .strip) {
+        opacity: 0;
+    }
 }
 
 .figures table {

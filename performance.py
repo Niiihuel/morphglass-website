@@ -3,7 +3,7 @@
 """The page of the performance, drawn from what bench/measure.py wrote and from the library's roadmap.
 
 Every metric is in the page: which one shows is a matter of radio buttons and of site.css. A computer sees the
-library's own charts over them (app/Performance), which read the same figures from `data-chart`."""
+library's own charts in their place (app/Performance), which read the same figures from `data-chart`."""
 import html
 import json
 import statistics
