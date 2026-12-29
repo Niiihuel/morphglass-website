@@ -564,16 +564,19 @@ def build():
     program = APP / "Morphglass/KitGalleryWebGL.js"
     if not program.exists():
         sys.exit("The gallery is not built. Build it with: python3 build.py --app")
-    for path in (program, program.with_suffix(".wasm")):
-        shutil.copy(path, fresh / "gallery" / path.name)
+    # The name changes with the program: a browser never keeps an old one, nor asks again for the same. With only a `?v=`, while a
+    # new site spreads the server gives the old wasm to the new program, and the browser keeps it for a year.
+    stamp = hashlib.sha256(program.with_suffix(".wasm").read_bytes() + program.read_bytes()).hexdigest()[:12]
+    text, count = re.subn(r"KitGalleryWebGL\.wasm(\?v=\w+)?", f"KitGalleryWebGL.{stamp}.wasm", program.read_text())
+    assert count == 1, "The program names its wasm in another way."
+    (fresh / f"gallery/KitGalleryWebGL.{stamp}.js").write_text(text)
+    shutil.copy(program.with_suffix(".wasm"), fresh / f"gallery/KitGalleryWebGL.{stamp}.wasm")
     # What its page of the video player plays, from the version that has it.
     for path in program.parent.glob("*.mp4"):
         shutil.copy(path, fresh / "gallery" / path.name)
-    # The address changes with the program: a browser never keeps an old one, nor asks again for the same.
-    stamp = hashlib.sha256(program.with_suffix(".wasm").read_bytes() + program.read_bytes()).hexdigest()[:12]
     shell = (SITE / "app/shell.html").read_text()
     for old, new in (("@MORPHGLASS_WEB_HAS_WEBGPU@", "false"), ("@MORPHGLASS_WEB_HAS_WEBGL@", "true"),
-                     ('"KitGalleryWebGL.js"', f'"KitGalleryWebGL.js?v={stamp}"')):
+                     ('"KitGalleryWebGL.js"', f'"KitGalleryWebGL.{stamp}.js"')):
         assert old in shell, old
         shell = shell.replace(old, new)
     (fresh / "gallery/index.html").write_text(shell)

@@ -250,7 +250,11 @@ Copyright (c) 2026 ktiays. All rights reserved.
                 webgl: "KitGalleryWebGL.js"
             };
             window.Module = {
-                canvas: canvas
+                canvas: canvas,
+                // Without its wasm, or stopped: the page around shows its picture again.
+                onAbort: function(what) {
+                    window.morphglassHostStatus("Morphglass stopped: " + what, true);
+                }
             };
 
             async function hasWebGPUAdapter() {

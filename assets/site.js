@@ -124,7 +124,7 @@ addEventListener("message", event => {
         stage.closest(".charts")?.classList.add("plain");
         const caption = stage.parentElement.querySelector("figcaption span");
         if (caption) {
-            caption.textContent = "A picture: this browser has neither WebGPU nor WebGL 2.";
+            caption.textContent = "A picture: the component could not start in this browser.";
         }
         return;
     }
